@@ -1,0 +1,44 @@
+# ===== Go =====
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Code coverage profiles and other test artifacts
+*.out
+coverage.*
+*.coverprofile
+profile.cov
+
+# Dependency directories (uncomment to vendor deps)
+# vendor/
+
+# Go workspace file
+go.work
+go.work.sum
+
+# ===== Project runtime data =====
+# Cache hasil sinkronisasi RSS (dibuat ulang otomatis oleh scheduler).
+# ponytail: abaikan file ini; hapus baris bila posts.json dijadikan seed data.
+posts.json
+
+# ===== Environment =====
+.env
+.env.*
+!.env.example
+
+# ===== Editor / IDE =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
