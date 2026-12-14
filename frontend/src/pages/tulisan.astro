@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostList from '../components/posts/PostList';
+import { getPosts } from '../services/postService';
+import { ROUTES } from '../routes';
+import type { Post } from '../types/post';
+
+let posts: Post[] = [];
+let failed = false;
+try {
+  posts = await getPosts();
+} catch {
+  failed = true;
+}
+if (failed) Astro.response.status = 502;
+---
+<Layout title={ROUTES.list.title}>
+  <h1 class="home-title">{ROUTES.list.title}</h1>
+  {failed ? (
+    <p>Maaf, daftar tulisan tidak bisa dimuat saat ini. Coba muat ulang halaman.</p>
+  ) : (
+    <PostList posts={posts} />
+  )}
+</Layout>

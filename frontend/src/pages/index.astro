@@ -1,12 +1,46 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Mascot from '../components/Mascot.astro';
 import PostList from '../components/posts/PostList';
-import { getPosts } from '../services/postService';
+import { SITE } from '../config/site';
 import { ROUTES } from '../routes';
+import { getPosts } from '../services/postService';
+import type { Post } from '../types/post';
 
-const posts = await getPosts();
+let recent: Post[] = [];
+try {
+  recent = (await getPosts()).slice(0, 3);
+} catch {
+  recent = [];
+}
 ---
-<Layout title={ROUTES.home.title}>
-  <h1>{ROUTES.home.title}</h1>
-  <PostList posts={posts} />
+<Layout title={SITE.title} wide>
+  <section class="intro">
+    <div class="mascot"><Mascot /></div>
+    <div class="intro-copy">
+      <h1>Jurnal kecil {SITE.author}</h1>
+      <p class="lead">
+        Catatan, pikiran, dan hal-hal kecil yang saya simpan pelan-pelan. Bukan artikel
+        formal—cukup tulisan yang tumbuh seiring waktu.
+      </p>
+      <a class="cta" href={ROUTES.list.path}>Baca tulisan</a>
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="block-label">Tentang</p>
+    <div class="block-body">
+      <p>{SITE.about}</p>
+    </div>
+  </section>
+
+  {recent.length > 0 && (
+    <section class="block">
+      <p class="block-label">Terbaru</p>
+      <div class="block-body">
+        <PostList posts={recent} />
+        <a class="more-link" href={ROUTES.list.path}>Lihat semua tulisan →</a>
+      </div>
+    </section>
+  )}
 </Layout>
