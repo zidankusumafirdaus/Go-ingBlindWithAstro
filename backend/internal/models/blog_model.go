@@ -8,5 +8,6 @@ type Post struct {
 	Link        string    `json:"link"`
 	PublishedAt time.Time `json:"publishedAt"`
 	Tags        []string  `json:"tags"`
+	CoverImage  string    `json:"coverImage,omitempty"`
 	Content     string    `json:"content,omitempty"`
 }

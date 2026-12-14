@@ -19,6 +19,7 @@ func NewPostController(svc *services.PostService) *PostController {
 func (c *PostController) List(w http.ResponseWriter, r *http.Request) {
 	list := c.svc.List()
 	for i := range list {
+		list[i].CoverImage = helpers.FirstImage(list[i].Content)
 		list[i].Content = ""
 	}
 	helpers.WriteJSON(w, list)
