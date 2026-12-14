@@ -1,7 +1,5 @@
 # Go-ing Blind With Astro
 
-Jurnal pribadi **imly.zs**. Isinya tulisan dari Medium yang ditampilkan dengan tampilan sederhana dan nyaman dibaca.
-
 ## Pratinjau
 
 ![Halaman beranda](./preview/home.png)
@@ -9,7 +7,7 @@ Jurnal pribadi **imly.zs**. Isinya tulisan dari Medium yang ditampilkan dengan t
 ## Fitur
 
 - Beranda berisi ringkasan, maskot, dan tulisan terbaru.
-- Ada daftar tulisan dan halaman detail.
+- Daftar tulisan dan halaman detail.
 - Tema terang dan gelap.
 - Tampilan responsif untuk ponsel dan desktop.
 - HTML dari Medium dibersihkan dulu sebelum ditampilkan.
@@ -87,24 +85,3 @@ node .\dist\server\entry.mjs
 |---|---|---|
 | `GET` | `/api/posts` | Daftar tulisan tanpa isi lengkap |
 | `GET` | `/api/posts/{id}` | Detail tulisan |
-
-## Testing
-
-```powershell
-cd backend
-go test ./...
-go vet ./...
-```
-
-```powershell
-cd frontend
-npm run build
-```
-
-## Dokumentasi
-
-- `backend/docs/layer-architecture.md` — susunan kode backend.
-- `backend/docs/development.md` — cara menjalankan dan testing backend.
-- `frontend/docs/layer-architecture.md` — susunan kode frontend.
-- `frontend/docs/development.md` — cara menjalankan dan build frontend.
-- `frontend/docs/astro-basics.md` — dasar-dasar Astro.
