@@ -4,22 +4,52 @@ import sanitizeHtml from 'sanitize-html';
 import { getPost } from '../../services/postService';
 import { formatDate } from '../../utils/formatDate';
 import { ROUTES } from '../../routes';
+import type { Post } from '../../types/post';
 
-const post = await getPost(Astro.params.id!);
-if (!post) return new Response('Tulisan tidak ditemukan', { status: 404 });
+let post: Post | null = null;
+let failed = false;
+try {
+  post = await getPost(Astro.params.id!);
+} catch {
+  failed = true;
+}
+
+if (failed) Astro.response.status = 502;
+else if (!post) Astro.response.status = 404;
 
 // HTML dari luar wajib dibersihkan sebelum ditampilkan
-const html = sanitizeHtml(post.content ?? '', {
-  allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
-});
+const html = post
+  ? sanitizeHtml(post.content ?? '', {
+      allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
+      allowedAttributes: {
+        ...sanitizeHtml.defaults.allowedAttributes,
+        img: ['src', 'alt', 'title', 'width', 'height', 'loading', 'decoding'],
+      },
+      transformTags: {
+        img: sanitizeHtml.simpleTransform('img', { loading: 'lazy', decoding: 'async' }, true),
+      },
+    })
+  : '';
+
+const cover = post?.content?.match(/<img[^>]+src="([^"]+)"/i)?.[1];
 ---
-<Layout title={post.title || ROUTES.post.title}>
-  <a href={ROUTES.home.path}>← Kembali</a>
-  <article>
-    <h1>{post.title}</h1>
-    <small>{formatDate(post.publishedAt)}</small>
-    <!-- html sudah disanitasi di atas -->
-    <Fragment set:html={html} />
-  </article>
-  <p><a href={post.link}>Baca di Medium</a></p>
-</Layout>
+{post ? (
+  <Layout title={post.title || ROUTES.post.title} description={post.title} image={cover}>
+    <a class="back-link" href={ROUTES.list.path}>← Semua tulisan</a>
+    <article>
+      <header class="article-header">
+        <h1>{post.title}</h1>
+        <p class="meta"><time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time></p>
+      </header>
+      <!-- html sudah disanitasi di atas -->
+      <Fragment set:html={html} />
+    </article>
+    <p class="source-link"><a href={post.link} rel="noopener noreferrer">Baca di Medium</a></p>
+  </Layout>
+) : (
+  <Layout title="Tidak ditemukan">
+    <h1>Tidak ditemukan</h1>
+    <p>{failed ? 'Tulisan tidak bisa dimuat saat ini. Coba lagi nanti.' : 'Tulisan yang Anda cari tidak ada.'}</p>
+    <p><a href={ROUTES.list.path}>← Semua tulisan</a></p>
+  </Layout>
+)}

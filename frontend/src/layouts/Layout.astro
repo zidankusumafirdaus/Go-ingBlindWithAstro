@@ -1,15 +1,85 @@
 ---
 import '../styles/global.css';
+import { SITE } from '../config/site';
+import { ROUTES } from '../routes';
 
-type Props = { title: string };
-const { title } = Astro.props;
+type Props = { title: string; description?: string; image?: string; wide?: boolean };
+const { title, description = SITE.description, image, wide = false } = Astro.props;
+
+const pageTitle = title === SITE.title ? title : `${title} — ${SITE.title}`;
+const canonical = Astro.url.href;
 ---
 <html lang="id">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" id="theme-color" content="#fcfbf9" />
+    <script is:inline>
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem('theme'); } catch (e) {}
+        var dark = stored
+          ? stored === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        var meta = document.getElementById('theme-color');
+        if (meta) meta.setAttribute('content', dark ? '#14130f' : '#fcfbf9');
+      })();
+    </script>
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body><main><slot /></main></body>
+  <body class={wide ? 'page-wide' : undefined}>
+    <a class="skip-link" href="#main">Ke konten</a>
+    <header class="site-header">
+      <a class="brand" href={ROUTES.home.path}>
+        <span class="brand-name">{SITE.author}</span>
+        <span class="brand-role">menulis</span>
+      </a>
+      <nav class="site-nav">
+        <a href={ROUTES.list.path}>Tulisan</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ganti tema">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main id="main" class={wide ? 'main-wide' : undefined}><slot /></main>
+    <footer class="site-footer">
+      <p class="footer-bio">{SITE.bio}</p>
+      <ul class="social">
+        {SITE.socials.map((s) => (
+          <li><a href={s.href} rel="noopener noreferrer">{s.label}</a></li>
+        ))}
+      </ul>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const meta = document.getElementById('theme-color');
+      const sync = (theme: string) => {
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#14130f' : '#fcfbf9');
+        if (btn) {
+          btn.setAttribute('aria-label', theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
+          btn.setAttribute('aria-pressed', String(theme === 'dark'));
+        }
+      };
+      sync(root.dataset.theme === 'dark' ? 'dark' : 'light');
+      btn?.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch {}
+        sync(next);
+      });
+    </script>
+  </body>
 </html>
