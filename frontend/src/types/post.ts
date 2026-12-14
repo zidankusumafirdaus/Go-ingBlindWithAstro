@@ -4,5 +4,6 @@ export type Post = {
   link: string;
   publishedAt: string;
   tags: string[] | null;
+  coverImage?: string | null;
   content?: string;
 };
