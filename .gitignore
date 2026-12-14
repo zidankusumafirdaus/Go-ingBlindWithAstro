@@ -1,0 +1,5 @@
+# Local agent / tooling config — tidak termasuk aplikasi
+.opencode/
+
+# Catatan produk & perencanaan lokal
+PRODUCT.md
