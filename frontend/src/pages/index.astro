@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostList from '../components/posts/PostList';
+import { getPosts } from '../services/postService';
+import { ROUTES } from '../routes';
+
+const posts = await getPosts();
+---
+<Layout title={ROUTES.home.title}>
+  <h1>{ROUTES.home.title}</h1>
+  <PostList posts={posts} />
+</Layout>

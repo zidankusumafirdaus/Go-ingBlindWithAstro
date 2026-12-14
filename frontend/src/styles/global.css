@@ -1,0 +1,6 @@
+body { font: 18px/1.7 Georgia, serif; margin: 0; padding: 0 16px; }
+main { max-width: 680px; margin: 40px auto; }
+img { max-width: 100%; height: auto; }
+figure { margin: 24px 0; }
+pre { overflow-x: auto; }
+li { margin-bottom: 16px; }
